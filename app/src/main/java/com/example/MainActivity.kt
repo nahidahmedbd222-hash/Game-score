@@ -16,6 +16,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.automirrored.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -191,7 +192,7 @@ fun ScoreTrackerApp(viewModel: GameViewModel, isDarkTheme: Boolean) {
                         selected = selectedTab == 1,
                         onClick = { selectedTab = 1 },
                         text = { Text("Match History", fontWeight = FontWeight.Bold) },
-                        icon = { Icon(Icons.Default.List, contentDescription = "Analytics List") }
+                        icon = { Icon(Icons.AutoMirrored.Filled.List, contentDescription = "Analytics List") }
                     )
                 }
             }
@@ -223,137 +224,152 @@ fun SetupScreen(viewModel: GameViewModel, isDarkTheme: Boolean) {
     val players by viewModel.players.collectAsStateWithLifecycle()
 
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        modifier = Modifier.fillMaxSize()
     ) {
-        // Welcome and Intro UI card
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.primaryContainer
-            )
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+                .padding(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Column(
-                modifier = Modifier.padding(16.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Text(
-                    text = "Configure Player Profiles",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
-                    textAlign = TextAlign.Center
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = "Tap any avatar emoji to cycle or enter player names to start. Reaching 100 points triggers game over!",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f),
-                    textAlign = TextAlign.Center
-                )
-            }
-        }
-
-        // 4 Players profile customization cards
-        players.forEachIndexed { index, player ->
-            val playerColor = getPlayerColor(player.id, isDarkTheme)
-            val playerContainer = getPlayerContainerColor(player.id, isDarkTheme)
-
+            // Welcome and Intro UI card
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = playerContainer),
-                border = BorderStroke(1.5.dp, playerColor.copy(alpha = 0.6f))
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.primaryContainer
+                )
             ) {
-                Row(
-                    modifier = Modifier
-                        .padding(12.dp)
-                        .fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    // Clickable Avatar badge
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        modifier = Modifier
-                            .clip(CircleShape)
-                            .background(playerColor.copy(alpha = 0.2f))
-                            .clickable {
-                                // Cycle Emojis
-                                val nextIndex = (AVAILABLE_EMOJIS.indexOf(player.emoji) + 1) % AVAILABLE_EMOJIS.size
-                                viewModel.updatePlayerEmoji(index, AVAILABLE_EMOJIS[nextIndex])
-                            }
-                            .padding(12.dp)
-                            .testTag("avatar_button_${player.id}")
-                    ) {
-                        Text(
-                            text = player.emoji,
-                            fontSize = 32.sp
-                        )
-                        Spacer(modifier = Modifier.height(2.dp))
-                        Text(
-                            text = "Tap",
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = playerColor
-                        )
-                    }
+                    Text(
+                        text = "Configure Player Profiles",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        textAlign = TextAlign.Center
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = "Tap any avatar emoji to cycle or enter player names to start. Reaching 100 points triggers game over!",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f),
+                        textAlign = TextAlign.Center
+                    )
+                }
+            }
 
-                    // Name input
-                    Column(
-                        modifier = Modifier.weight(1f)
+            // 4 Players profile customization cards
+            players.forEachIndexed { index, player ->
+                val playerColor = getPlayerColor(player.id, isDarkTheme)
+                val playerContainer = getPlayerContainerColor(player.id, isDarkTheme)
+
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = CardDefaults.cardColors(containerColor = playerContainer),
+                    border = BorderStroke(1.5.dp, playerColor.copy(alpha = 0.6f))
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .padding(12.dp)
+                            .fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
-                        Text(
-                            text = "PLAYER ${player.id}",
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = playerColor
-                        )
-                        Spacer(modifier = Modifier.height(6.dp))
-                        OutlinedTextField(
-                            value = player.name,
-                            onValueChange = { viewModel.updatePlayerName(index, it) },
-                            singleLine = true,
-                            textStyle = LocalTextStyle.current.copy(fontWeight = FontWeight.SemiBold),
-                            placeholder = { Text("Enter name...") },
+                        // Clickable Avatar badge
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
                             modifier = Modifier
-                                .fillMaxWidth()
-                                .testTag("player_input_${player.id}")
-                        )
+                                .clip(CircleShape)
+                                .background(playerColor.copy(alpha = 0.2f))
+                                .clickable {
+                                    // Cycle Emojis
+                                    val nextIndex = (AVAILABLE_EMOJIS.indexOf(player.emoji) + 1) % AVAILABLE_EMOJIS.size
+                                    viewModel.updatePlayerEmoji(index, AVAILABLE_EMOJIS[nextIndex])
+                                }
+                                .padding(12.dp)
+                                .testTag("avatar_button_${player.id}")
+                        ) {
+                            Text(
+                                text = player.emoji,
+                                fontSize = 32.sp
+                            )
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Text(
+                                text = "Tap",
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = playerColor
+                            )
+                        }
+
+                        // Name input
+                        Column(
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text(
+                                text = "PLAYER ${player.id}",
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = playerColor
+                            )
+                            Spacer(modifier = Modifier.height(6.dp))
+                            OutlinedTextField(
+                                value = player.name,
+                                onValueChange = { viewModel.updatePlayerName(index, it) },
+                                singleLine = true,
+                                textStyle = LocalTextStyle.current.copy(fontWeight = FontWeight.SemiBold),
+                                placeholder = { Text("Enter name...") },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .testTag("player_input_${player.id}")
+                            )
+                        }
                     }
                 }
             }
         }
 
-        Spacer(modifier = Modifier.height(8.dp))
-
-        // Large Start Button
-        Button(
-            onClick = { viewModel.startGame() },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(56.dp)
-                .shadow(4.dp, RoundedCornerShape(28.dp))
-                .testTag("start_game_button"),
-            shape = RoundedCornerShape(28.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
+        // Sticky Bottom Dock Panel
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            tonalElevation = 8.dp,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.onBackground.copy(alpha = 0.08f)),
+            color = MaterialTheme.colorScheme.surface
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            Box(
+                modifier = Modifier
+                    .navigationBarsPadding()
+                    .padding(horizontal = 16.dp, vertical = 12.dp)
+                    .fillMaxWidth()
             ) {
-                Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(24.dp))
-                Text(
-                    text = "START SCORING MATCH",
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 16.sp,
-                    color = MaterialTheme.colorScheme.onPrimary
-                )
+                Button(
+                    onClick = { viewModel.startGame() },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(50.dp)
+                        .testTag("start_game_button"),
+                    shape = RoundedCornerShape(24.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(24.dp))
+                        Text(
+                            text = "START SCORING MATCH",
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 15.sp,
+                            color = MaterialTheme.colorScheme.onPrimary
+                        )
+                    }
+                }
             }
         }
     }
@@ -376,295 +392,332 @@ fun ActiveGameScreen(viewModel: GameViewModel, isDarkTheme: Boolean) {
 
     // Auto-focus first player on initial load
     LaunchedEffect(Unit) {
-        focusRequester1.requestFocus()
+        try {
+            focusRequester1.requestFocus()
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
     }
 
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        modifier = Modifier.fillMaxSize()
     ) {
-        // Round Counter & Overview Banner
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+        // 1. Scrollable Scoring Workspace and Log
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+            // Round Counter & Overview Banner
             Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(36.dp)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.primary),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = "${roundsHistory.size + 1}",
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onPrimary,
-                        fontSize = 18.sp
-                    )
-                }
-                Column {
-                    Text(
-                        text = "Round ${roundsHistory.size + 1}",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Text(
-                        text = "Enter points for this round below",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f)
-                    )
-                }
-            }
-
-            // Simple undo button in the header
-            if (roundsHistory.isNotEmpty()) {
-                FilledTonalButton(
-                    onClick = { viewModel.undoLastRound() },
-                    modifier = Modifier.testTag("undo_button"),
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Refresh, // Standard visual rollback look
-                        contentDescription = "Undo round",
-                        modifier = Modifier.size(16.dp)
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text("Undo Last", fontSize = 12.sp)
-                }
-            }
-        }
-
-        // Stacked player entries with current points totals and round input
-        players.forEachIndexed { index, player ->
-            val playerColor = getPlayerColor(player.id, isDarkTheme)
-            val playerContainer = getPlayerContainerColor(player.id, isDarkTheme)
-
-            Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = playerContainer),
-                border = BorderStroke(1.dp, playerColor.copy(alpha = 0.4f))
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Row(
-                    modifier = Modifier
-                        .padding(14.dp)
-                        .fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    // Profile Icon
                     Box(
                         modifier = Modifier
-                            .size(50.dp)
+                            .size(36.dp)
                             .clip(CircleShape)
-                            .background(playerColor.copy(alpha = 0.2f)),
+                            .background(MaterialTheme.colorScheme.primary),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(player.emoji, fontSize = 28.sp)
-                    }
-
-                    Spacer(modifier = Modifier.width(16.dp))
-
-                    // Player Cumulative Info with score update animations
-                    Column(
-                        modifier = Modifier.weight(1f)
-                    ) {
                         Text(
-                            text = player.name,
+                            text = "${roundsHistory.size + 1}",
                             fontWeight = FontWeight.Bold,
-                            fontSize = 16.sp,
-                            color = playerColor
+                            color = MaterialTheme.colorScheme.onPrimary,
+                            fontSize = 18.sp
                         )
-
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            AnimatedContent(
-                                targetState = player.cumulativeScore,
-                                transitionSpec = {
-                                    if (targetState > initialState) {
-                                        slideInVertically { height -> height } + fadeIn() with
-                                                slideOutVertically { height -> -height } + fadeOut()
-                                    } else {
-                                        slideInVertically { height -> -height } + fadeIn() with
-                                                slideOutVertically { height -> height } + fadeOut()
-                                    }.using(SizeTransform(clip = false))
-                                }
-                            ) { score ->
-                                Text(
-                                    text = "$score pts",
-                                    fontWeight = FontWeight.ExtraBold,
-                                    fontSize = 20.sp,
-                                    color = MaterialTheme.colorScheme.onBackground
-                                )
-                            }
-
-                            // Show last delta added if available
-                            if (player.scoreHistory.isNotEmpty()) {
-                                val lastScore = player.scoreHistory.last()
-                                val label = if (lastScore >= 0) "+$lastScore" else "$lastScore"
-                                Box(
-                                    modifier = Modifier
-                                        .clip(RoundedCornerShape(8.dp))
-                                        .background(playerColor.copy(alpha = 0.15f))
-                                        .padding(horizontal = 6.dp, vertical = 2.dp)
-                                ) {
-                                    Text(
-                                        text = label,
-                                        fontSize = 11.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = playerColor
-                                    )
-                                }
-                            }
-                        }
                     }
-
-                    Spacer(modifier = Modifier.width(8.dp))
-
-                    // Live Points Input for current round
-                    OutlinedTextField(
-                        value = scoreInputs[index],
-                        onValueChange = { viewModel.updateScoreInput(index, it) },
-                        modifier = Modifier
-                            .width(84.dp)
-                            .focusRequester(focusRequesters[index])
-                            .testTag("score_field_${player.id}"),
-                        singleLine = true,
-                        placeholder = { Text("0") },
-                        textStyle = LocalTextStyle.current.copy(
-                            textAlign = TextAlign.Center,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 16.sp
-                        ),
-                        keyboardOptions = KeyboardOptions(
-                            keyboardType = KeyboardType.Number,
-                            imeAction = if (index < 3) ImeAction.Next else ImeAction.Done
-                        ),
-                        keyboardActions = KeyboardActions(
-                            onNext = {
-                                if (index < 3) focusRequesters[index + 1].requestFocus()
-                            },
-                            onDone = {
-                                if (index == 3) {
-                                    focusManager.clearFocus()
-                                    viewModel.submitRound()
-                                    focusRequester1.requestFocus() // Cycle to first input automatically!
-                                }
-                            }
+                    Column {
+                        Text(
+                            text = "Round ${roundsHistory.size + 1}",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
                         )
-                    )
+                        Text(
+                            text = "Enter points for this round below",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f)
+                        )
+                    }
+                }
+
+                // Simple undo button in the header
+                if (roundsHistory.isNotEmpty()) {
+                    FilledTonalButton(
+                        onClick = { viewModel.undoLastRound() },
+                        modifier = Modifier.testTag("undo_button"),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Refresh, // Standard visual rollback look
+                            contentDescription = "Undo round",
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text("Undo Last", fontSize = 12.sp)
+                    }
                 }
             }
-        }
 
-        Spacer(modifier = Modifier.height(4.dp))
+            // Stacked player entries with current points totals and round input
+            players.forEachIndexed { index, player ->
+                val playerColor = getPlayerColor(player.id, isDarkTheme)
+                val playerContainer = getPlayerContainerColor(player.id, isDarkTheme)
 
-        // Save & Reset panel buttons
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            OutlinedButton(
-                onClick = { viewModel.startNewGame() },
-                modifier = Modifier
-                    .weight(1f)
-                    .height(50.dp)
-                    .testTag("reset_match_button"),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.5f))
-            ) {
-                Icon(Icons.Default.Clear, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(modifier = Modifier.width(6.dp))
-                Text("Restart Game", fontWeight = FontWeight.Bold)
-            }
-
-            Button(
-                onClick = {
-                    focusManager.clearFocus()
-                    viewModel.submitRound()
-                    focusRequester1.requestFocus()
-                },
-                modifier = Modifier
-                    .weight(1.5f)
-                    .height(50.dp)
-                    .testTag("submit_round_button"),
-                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
-            ) {
-                Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(modifier = Modifier.width(6.dp))
-                Text("SUBMIT ROUND", fontWeight = FontWeight.Bold)
-            }
-        }
-
-        // Live Scorecard History log list
-        if (roundsHistory.isNotEmpty()) {
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.onBackground.copy(alpha = 0.1f))
-            ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Text(
-                        text = "Scorecard Log",
-                        fontWeight = FontWeight.Bold,
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                    Spacer(modifier = Modifier.height(10.dp))
-
-                    Divider(color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.1f))
-
-                    // Let's print out the table in a beautiful scrolling manner
-                    roundsHistory.forEachIndexed { rIndex, rData ->
-                        Row(
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = CardDefaults.cardColors(containerColor = playerContainer),
+                    border = BorderStroke(1.dp, playerColor.copy(alpha = 0.4f))
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .padding(14.dp)
+                            .fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        // Profile Icon
+                        Box(
                             modifier = Modifier
-                                .padding(vertical = 8.dp)
-                                .fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
+                                .size(50.dp)
+                                .clip(CircleShape)
+                                .background(playerColor.copy(alpha = 0.2f)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(player.emoji, fontSize = 28.sp)
+                        }
+
+                        Spacer(modifier = Modifier.width(16.dp))
+
+                        // Player Cumulative Info with score update animations
+                        Column(
+                            modifier = Modifier.weight(1f)
                         ) {
                             Text(
-                                "R${rIndex + 1}",
+                                text = player.name,
                                 fontWeight = FontWeight.Bold,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f)
+                                fontSize = 16.sp,
+                                color = playerColor
                             )
 
                             Row(
-                                horizontalArrangement = Arrangement.spacedBy(16.dp)
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
-                                rData.forEachIndexed { pIndex, points ->
-                                    val color = getPlayerColor(players[pIndex].id, isDarkTheme)
-                                    val styledPoints = if (points >= 0) "+$points" else "$points"
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                AnimatedContent(
+                                    targetState = player.cumulativeScore,
+                                    transitionSpec = {
+                                        if (targetState > initialState) {
+                                            (slideInVertically { height -> height } + fadeIn()) togetherWith
+                                                    (slideOutVertically { height -> -height } + fadeOut())
+                                        } else {
+                                            (slideInVertically { height -> -height } + fadeIn()) togetherWith
+                                                    (slideOutVertically { height -> height } + fadeOut())
+                                        }.using(SizeTransform(clip = false))
+                                    }
+                                ) { score ->
+                                    Text(
+                                        text = "$score pts",
+                                        fontWeight = FontWeight.ExtraBold,
+                                        fontSize = 20.sp,
+                                        color = MaterialTheme.colorScheme.onBackground
+                                    )
+                                }
+
+                                // Show last delta added if available
+                                if (player.scoreHistory.isNotEmpty()) {
+                                    val lastScore = player.scoreHistory.last()
+                                    val label = if (lastScore >= 0) "+$lastScore" else "$lastScore"
+                                    Box(
+                                        modifier = Modifier
+                                            .clip(RoundedCornerShape(8.dp))
+                                            .background(playerColor.copy(alpha = 0.15f))
+                                            .padding(horizontal = 6.dp, vertical = 2.dp)
                                     ) {
-                                        Text(players[pIndex].emoji, fontSize = 12.sp)
                                         Text(
-                                            text = styledPoints,
-                                            fontWeight = FontWeight.SemiBold,
-                                            fontSize = 12.sp,
-                                            color = color
+                                            text = label,
+                                            fontSize = 11.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = playerColor
                                         )
                                     }
                                 }
                             }
                         }
-                        if (rIndex < roundsHistory.lastIndex) {
-                            Divider(color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.05f))
+
+                        Spacer(modifier = Modifier.width(8.dp))
+
+                        // Live Points Input for current round
+                        OutlinedTextField(
+                            value = scoreInputs[index],
+                            onValueChange = { viewModel.updateScoreInput(index, it) },
+                            modifier = Modifier
+                                .width(84.dp)
+                                .focusRequester(focusRequesters[index])
+                                .testTag("score_field_${player.id}"),
+                            singleLine = true,
+                            placeholder = { Text("0") },
+                            textStyle = LocalTextStyle.current.copy(
+                                textAlign = TextAlign.Center,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 16.sp
+                            ),
+                            keyboardOptions = KeyboardOptions(
+                                keyboardType = KeyboardType.Number,
+                                imeAction = if (index < 3) ImeAction.Next else ImeAction.Done
+                            ),
+                            keyboardActions = KeyboardActions(
+                                onNext = {
+                                    if (index < 3) {
+                                        try {
+                                            focusRequesters[index + 1].requestFocus()
+                                        } catch (e: Exception) {
+                                            e.printStackTrace()
+                                        }
+                                    }
+                                },
+                                onDone = {
+                                    if (index == 3) {
+                                        focusManager.clearFocus()
+                                        viewModel.submitRound()
+                                        if (viewModel.gameState.value == GameState.ACTIVE) {
+                                            try {
+                                                focusRequester1.requestFocus()
+                                            } catch (e: Exception) {
+                                                e.printStackTrace()
+                                            }
+                                        }
+                                    }
+                                }
+                            )
+                        )
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(4.dp))
+
+            // Live Scorecard History log list
+            if (roundsHistory.isNotEmpty()) {
+                Card(
+                     modifier = Modifier.fillMaxWidth(),
+                     shape = RoundedCornerShape(16.dp),
+                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.onBackground.copy(alpha = 0.1f))
+                ) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Text(
+                            text = "Scorecard Log",
+                            fontWeight = FontWeight.Bold,
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                        Spacer(modifier = Modifier.height(10.dp))
+
+                        HorizontalDivider(color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.1f))
+
+                        // Let's print out the table in a beautiful scrolling manner
+                        roundsHistory.forEachIndexed { rIndex, rData ->
+                            Row(
+                                modifier = Modifier
+                                    .padding(vertical = 8.dp)
+                                    .fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    "R${rIndex + 1}",
+                                    fontWeight = FontWeight.Bold,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f)
+                                )
+
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                                ) {
+                                    rData.forEachIndexed { pIndex, points ->
+                                        val color = getPlayerColor(players[pIndex].id, isDarkTheme)
+                                        val styledPoints = if (points >= 0) "+$points" else "$points"
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                        ) {
+                                            Text(players[pIndex].emoji, fontSize = 12.sp)
+                                            Text(
+                                                text = styledPoints,
+                                                fontWeight = FontWeight.SemiBold,
+                                                fontSize = 12.sp,
+                                                color = color
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                            if (rIndex < roundsHistory.lastIndex) {
+                                HorizontalDivider(color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.05f))
+                            }
                         }
                     }
+                }
+            }
+        }
+
+        // 2. Sticky Bottom Dock Panel
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            tonalElevation = 8.dp,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.onBackground.copy(alpha = 0.08f)),
+            color = MaterialTheme.colorScheme.surface
+        ) {
+            Row(
+                modifier = Modifier
+                    .navigationBarsPadding()
+                    .padding(horizontal = 16.dp, vertical = 12.dp)
+                    .fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                OutlinedButton(
+                    onClick = { viewModel.startNewGame() },
+                    modifier = Modifier
+                        .weight(1.5f)
+                        .height(48.dp)
+                        .testTag("reset_match_button"),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.5f))
+                ) {
+                    Icon(Icons.Default.Clear, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text("Restart Game", fontWeight = FontWeight.Bold)
+                }
+
+                Button(
+                    onClick = {
+                        focusManager.clearFocus()
+                        viewModel.submitRound()
+                        if (viewModel.gameState.value == GameState.ACTIVE) {
+                            try {
+                                focusRequester1.requestFocus()
+                            } catch (e: Exception) {
+                                e.printStackTrace()
+                            }
+                        }
+                    },
+                    modifier = Modifier
+                        .weight(1.5f)
+                        .height(48.dp)
+                        .testTag("submit_round_button"),
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
+                ) {
+                    Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text("SUBMIT ROUND", fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -720,7 +773,7 @@ fun GameOverOverlay(viewModel: GameViewModel, isDarkTheme: Boolean) {
                         lineHeight = 20.sp
                     )
 
-                    Divider(color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.1f))
+                    HorizontalDivider(color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.1f))
 
                     // Winners section (Lowest scores)
                     Text(
@@ -757,7 +810,7 @@ fun GameOverOverlay(viewModel: GameViewModel, isDarkTheme: Boolean) {
                     }
                 }
 
-                Divider(color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.1f))
+                HorizontalDivider(color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.1f))
 
                 // Actions buttons
                 Column(
@@ -1012,7 +1065,7 @@ fun HistoryScreen(viewModel: GameViewModel, isDarkTheme: Boolean) {
                                 }
                             }
 
-                            Divider(color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.05f))
+                            HorizontalDivider(color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.05f))
 
                             // Winners
                             Column {
@@ -1044,7 +1097,7 @@ fun HistoryScreen(viewModel: GameViewModel, isDarkTheme: Boolean) {
                                 )
                             }
 
-                            Divider(color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.05f))
+                            HorizontalDivider(color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.05f))
 
                             // Final breakdown row
                             Row(
@@ -1060,10 +1113,10 @@ fun HistoryScreen(viewModel: GameViewModel, isDarkTheme: Boolean) {
                                 )
 
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    ScoreSmallTag(name = game.player1Name, score = game.player1Score)
-                                    ScoreSmallTag(name = game.player2Name, score = game.player2Score)
-                                    ScoreSmallTag(name = game.player3Name, score = game.player3Score)
-                                    ScoreSmallTag(name = game.player4Name, score = game.player4Score)
+                                    ScoreSmallTag(name = game.player1Name, score = game.player1Score, playerId = 1, isDarkTheme = isDarkTheme)
+                                    ScoreSmallTag(name = game.player2Name, score = game.player2Score, playerId = 2, isDarkTheme = isDarkTheme)
+                                    ScoreSmallTag(name = game.player3Name, score = game.player3Score, playerId = 3, isDarkTheme = isDarkTheme)
+                                    ScoreSmallTag(name = game.player4Name, score = game.player4Score, playerId = 4, isDarkTheme = isDarkTheme)
                                 }
                             }
                         }
@@ -1100,18 +1153,34 @@ fun HistoryScreen(viewModel: GameViewModel, isDarkTheme: Boolean) {
 }
 
 @Composable
-fun ScoreSmallTag(name: String, score: Int) {
+fun ScoreSmallTag(name: String, score: Int, playerId: Int, isDarkTheme: Boolean) {
     val abbreviation = name.take(3).uppercase()
+    val playerColor = getPlayerColor(playerId, isDarkTheme)
+    val containerColor = getPlayerContainerColor(playerId, isDarkTheme)
+    
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(6.dp))
-            .background(MaterialTheme.colorScheme.onBackground.copy(alpha = 0.05f))
-            .padding(horizontal = 6.dp, vertical = 3.dp)
+            .clip(RoundedCornerShape(8.dp))
+            .background(containerColor)
+            .border(BorderStroke(1.dp, playerColor.copy(alpha = 0.35f)), RoundedCornerShape(8.dp))
+            .padding(horizontal = 8.dp, vertical = 4.dp)
     ) {
-        Text(
-            text = "$abbreviation:$score",
-            fontSize = 10.sp,
-            fontWeight = FontWeight.SemiBold
-        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            Text(
+                text = abbreviation,
+                fontSize = 10.sp,
+                fontWeight = FontWeight.Bold,
+                color = playerColor
+            )
+            Text(
+                text = "$score",
+                fontSize = 11.sp,
+                fontWeight = FontWeight.ExtraBold,
+                color = MaterialTheme.colorScheme.onBackground
+            )
+        }
     }
 }
