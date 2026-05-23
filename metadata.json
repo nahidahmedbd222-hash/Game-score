@@ -1,0 +1,6 @@
+{
+  "name": "Score Tracker",
+  "description": "A modern, responsive, and user-friendly 4-player game score tracker with auto-focus, animations, rankings, and game statistics history.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
